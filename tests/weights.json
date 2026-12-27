@@ -1,0 +1,34 @@
+{
+  "version": "1.0",
+  "benchmark_id": "runtime-cancel-wakeup-22575",
+  "order_id": 22575,
+  "pass_threshold": 1.0,
+  "max_blockers": 0,
+  "require_base_tests": true,
+  "categories": {
+    "core": {
+      "weight": 0.55,
+      "count": 16
+    },
+    "edge": {
+      "weight": 0.35,
+      "count": 20
+    },
+    "legacy": {
+      "weight": 0.10,
+      "count": 6
+    }
+  },
+  "blockers": [
+    "B0_LOAD_OR_CRASH",
+    "B1_SCHEMA",
+    "B2_PERMIT_CONSERVATION",
+    "B3_CHANNEL_CONSERVATION",
+    "B4_NO_DEADLOCK_WHEN_SOLVABLE",
+    "B5_SINGLE_TERMINAL_EVENT",
+    "B6_SCOPE_CLOSURE_ORDER",
+    "B7_NO_GHOST_WAITERS",
+    "B8_NON_DETERMINISTIC",
+    "B9_NON_STDLIB_IMPORT"
+  ]
+}

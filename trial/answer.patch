@@ -1,0 +1,240 @@
+--- /Users/simon/.gemini/antigravity/scratch/clawhunt-b6/runtime-cancel-wakeup-22575/starter/engine.py	2026-12-27 20:48:27
++++ /Users/simon/.gemini/antigravity/scratch/clawhunt-b6/runtime-cancel-wakeup-22575/trial/engine.py	2026-12-27 21:00:10
+@@ -1,5 +1,6 @@
+ from __future__ import annotations
+ 
++import copy
+ import json
+ import sys
+ from collections import deque
+@@ -75,6 +76,7 @@
+     """Deterministic step-driven cooperative concurrency runtime."""
+ 
+     def __init__(self, workload: Dict[str, Any]) -> None:
++        workload = copy.deepcopy(workload)
+         self.max_ticks = int(workload.get("max_ticks", 1000))
+         self.current_tick = 0
+         self._seq = 0
+@@ -135,7 +137,10 @@
+         self.tasks[tid] = task
+         self.task_order.append(tid)
+         sc.tasks.append(tid)
+-        if start_tick <= self.current_tick:
++        if not initial and sc.cancelled:
++            task.state = READY if start_tick <= self.current_tick else SCHEDULED
++            self._cancel_task(task)
++        elif start_tick <= self.current_tick:
+             task.state = READY
+             self._enqueue_ready(task)
+         else:
+@@ -167,6 +172,32 @@
+         task.pending_wakeup = wakeup
+         task.state = CLEANING_UP if task.in_cleanup else READY
+         self._enqueue_ready(task)
++
++    def _is_descendant_scope(self, candidate: str, ancestor: str) -> bool:
++        cur = self.scopes[candidate].parent
++        while cur is not None:
++            if cur == ancestor:
++                return True
++            cur = self.scopes[cur].parent
++        return False
++
++    def _remove_from_wait_queue(self, task: Task) -> None:
++        if task.waiting_on is None:
++            return
++        kind, name = task.waiting_on
++        task.waiting_on = None
++        if kind == "sem":
++            q = self.semaphores[name].waiters
++        elif kind == "ch_recv":
++            q = self.channels[name].recv_waiters
++        elif kind == "ch_send":
++            q = self.channels[name].send_waiters
++        elif kind == "scope":
++            q = self.scopes[name].join_waiters
++        else:
++            return
++        if task.id in q:
++            q.remove(task.id)
+ 
+     def _discard_pending_wakeup(self, task: Task) -> None:
+         if task.pending_wakeup is None:
+@@ -177,17 +208,21 @@
+             sem = self.semaphores[name]
+             if task.id in sem.pending_handoffs:
+                 sem.pending_handoffs.remove(task.id)
++                sem.available += 1
++                self._pump_semaphore(sem)
+         elif kind == "ch_recv":
+             ch = self.channels[name]
+             if task.id in ch.pending_recv_wakeups:
+                 ch.pending_recv_wakeups.remove(task.id)
++                self._pump_channel(ch)
+         elif kind == "ch_send":
+             ch = self.channels[name]
+             if task.id in ch.pending_send_wakeups:
+                 ch.pending_send_wakeups.remove(task.id)
++                self._pump_channel(ch)
+ 
+     def _pump_semaphore(self, sem: Semaphore) -> None:
+-        if sem.available > 0 and sem.waiters:
++        while sem.available > 0 and sem.waiters:
+             tid = sem.waiters.popleft()
+             w = self.tasks[tid]
+             if w.state == WAITING and w.waiting_on == ("sem", sem.name):
+@@ -197,19 +232,24 @@
+                 self._emit_trace("sem_handoff", task=tid, sem=sem.name)
+ 
+     def _pump_channel(self, ch: Channel) -> None:
+-        if len(ch.buffer) > len(ch.pending_recv_wakeups) and ch.recv_waiters:
++        while len(ch.buffer) > len(ch.pending_recv_wakeups) and ch.recv_waiters:
+             tid = ch.recv_waiters.popleft()
+             w = self.tasks[tid]
+             if w.state == WAITING and w.waiting_on == ("ch_recv", ch.name):
+                 ch.pending_recv_wakeups.append(tid)
+                 self._wake_waiter(w, ("ch_recv", ch.name))
+         if ch.closed:
+-            while ch.recv_waiters:
+-                self._wake_waiter(self.tasks[ch.recv_waiters.popleft()], ("ch_recv_eof", ch.name))
++            if len(ch.buffer) == 0:
++                while ch.recv_waiters:
++                    w = self.tasks[ch.recv_waiters.popleft()]
++                    if w.state == WAITING and w.waiting_on == ("ch_recv", ch.name):
++                        self._wake_waiter(w, ("ch_recv_eof", ch.name))
+             while ch.send_waiters:
+-                self._wake_waiter(self.tasks[ch.send_waiters.popleft()], ("ch_send_closed", ch.name))
++                w = self.tasks[ch.send_waiters.popleft()]
++                if w.state == WAITING and w.waiting_on == ("ch_send", ch.name):
++                    self._wake_waiter(w, ("ch_send_closed", ch.name))
+         else:
+-            if len(ch.buffer) + len(ch.pending_send_wakeups) < ch.capacity and ch.send_waiters:
++            while len(ch.buffer) + len(ch.pending_send_wakeups) < ch.capacity and ch.send_waiters:
+                 tid = ch.send_waiters.popleft()
+                 w = self.tasks[tid]
+                 if w.state == WAITING and w.waiting_on == ("ch_send", ch.name):
+@@ -224,6 +264,8 @@
+             self._pump_channel(ch)
+ 
+     def _finalize_task(self, task: Task) -> None:
++        if task.state in TERMINAL_STATES:
++            return
+         self._remove_ready(task.id)
+         task.in_cleanup = False
+         task.active_defer = None
+@@ -252,7 +294,6 @@
+             task.in_cleanup = True
+             task.state = CLEANING_UP
+             self._enqueue_ready(task)
+-            self._check_scope_closure(task.scope)
+         else:
+             self._finalize_task(task)
+ 
+@@ -261,38 +302,41 @@
+         if sc.closed:
+             return
+         for tid in sc.tasks:
+-            t = self.tasks[tid]
+-            if t.state not in TERMINAL_STATES and not t.in_cleanup:
++            if self.tasks[tid].state not in TERMINAL_STATES:
+                 return
++        for child_name in sc.children:
++            if not self.scopes[child_name].closed:
++                return
+         sc.closed = True
+         sc.closed_tick = self.current_tick
+         self._emit_trace("scope_closed", scope=sc.name)
+         while sc.join_waiters:
+             w = self.tasks[sc.join_waiters.popleft()]
+             if w.state == WAITING and w.waiting_on == ("scope", sc.name):
+-                self._wake_waiter(w, ("scope", sc.name))
++                if w.cancel_requested and w.shield_depth == 0 and not w.in_cleanup:
++                    w.waiting_on = None
++                    self._enter_cleanup_or_finish(w, "cancelled")
++                else:
++                    self._wake_waiter(w, ("scope", sc.name))
+         if sc.parent is not None:
+             self._check_scope_closure(sc.parent)
+ 
+     def _cancel_task(self, task: Task) -> None:
+-        if task.shield_depth > 0:
++        if task.state in TERMINAL_STATES or task.in_cleanup:
+             return
+         task.cancel_requested = True
+-        if task.id == self._current_task_id:
++        if task.shield_depth > 0 or task.id == self._current_task_id:
+             return
+-        if task.state in TERMINAL_STATES:
+-            task.exit_reason = "cancelled"
+-            self._finalize_task(task)
+-            return
+-        if task.in_cleanup:
+-            task.defers.clear()
+-            task.active_defer = None
+-            task.exit_reason = "cancelled"
+-            self._finalize_task(task)
+-            return
+-        if task.state == WAITING:
+-            task.waiting_on = None
++        if task.state == SCHEDULED:
+             self._enter_cleanup_or_finish(task, "cancelled")
++        elif task.state == WAITING:
++            if task.waiting_on is not None and task.waiting_on[0] == "scope":
++                target_scope = task.waiting_on[1]
++                if self._is_descendant_scope(target_scope, task.scope):
++                    self._cancel_scope(target_scope)
++                    return
++            self._remove_from_wait_queue(task)
++            self._enter_cleanup_or_finish(task, "cancelled")
+         elif task.state == READY:
+             self._discard_pending_wakeup(task)
+             if not task.defers:
+@@ -301,8 +345,9 @@
+ 
+     def _cancel_scope(self, scope_name: str) -> None:
+         sc = self.scopes[scope_name]
+-        sc.cancelled = True
+-        self._emit_trace("scope_cancelled", scope=sc.name)
++        if not sc.cancelled:
++            sc.cancelled = True
++            self._emit_trace("scope_cancelled", scope=sc.name)
+         for tid in list(sc.tasks):
+             self._cancel_task(self.tasks[tid])
+         for child_name in list(sc.children):
+@@ -391,12 +436,12 @@
+             self._close_channel(str(op["ch"]), by=task.id)
+             return "advance"
+         if kind == "shield_enter":
+-            task.shield_depth = 1
++            task.shield_depth += 1
+             return "advance"
+         if kind == "shield_exit":
+             if task.shield_depth <= 0:
+                 return ("error", "ShieldUnderflow")
+-            task.shield_depth = 0
++            task.shield_depth -= 1
+             return "advance"
+         if kind == "defer":
+             task.defers.append({"id": str(op["id"]), "ops": [dict(s) for s in (op.get("ops") or [])]})
+@@ -424,7 +469,7 @@
+     def _step_cleanup(self, task: Task) -> None:
+         if task.active_defer is None:
+             while task.defers:
+-                frame = task.defers.pop(0)
++                frame = task.defers.pop()
+                 did, ops = frame["id"], frame["ops"]
+                 task.defers_run.append(did)
+                 self._emit_trace("defer_started", task=task.id, defer_id=did)
+@@ -445,8 +490,10 @@
+             self._emit_trace("defer_error", task=task.id, defer_id=did, error=outcome[1])
+             self._emit_trace("defer_finished", task=task.id, defer_id=did, status="error")
+             task.active_defer = None
+-            task.defers.clear()
+-            self._finalize_task(task)
++            if task.defers:
++                self._enqueue_ready(task)
++            else:
++                self._finalize_task(task)
+             return
+         task.active_defer["pc"] += 1
+         if task.active_defer["pc"] >= len(task.active_defer["ops"]):

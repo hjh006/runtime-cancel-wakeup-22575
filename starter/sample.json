@@ -1,0 +1,44 @@
+{
+  "max_ticks": 100,
+  "semaphores": {
+    "pool": {
+      "capacity": 1
+    }
+  },
+  "channels": {
+    "jobs": {
+      "capacity": 2
+    }
+  },
+  "scopes": {
+    "root": {
+      "parent": null
+    },
+    "workers": {
+      "parent": "root"
+    }
+  },
+  "tasks": [
+    {
+      "id": "coordinator",
+      "scope": "root",
+      "ops": [
+        {"op": "send", "ch": "jobs", "value": "job-1"},
+        {"op": "close_channel", "ch": "jobs"},
+        {"op": "wait_scope", "scope": "workers"},
+        {"op": "emit", "msg": "coordinator_done"}
+      ]
+    },
+    {
+      "id": "worker",
+      "scope": "workers",
+      "ops": [
+        {"op": "acquire", "sem": "pool"},
+        {"op": "defer", "id": "release_pool", "ops": [{"op": "release", "sem": "pool"}]},
+        {"op": "recv", "ch": "jobs"},
+        {"op": "emit", "msg": "processed_job"}
+      ]
+    }
+  ],
+  "events": []
+}

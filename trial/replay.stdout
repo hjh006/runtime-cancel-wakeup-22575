@@ -1,0 +1,4 @@
+[PASS] candidate
+  candidate=/Users/simon/.gemini/antigravity/scratch/clawhunt-b6/runtime-cancel-wakeup-22575/trial  base_tests=True  hidden=42/42  score=1.0000  blockers=[]
+
+OVERALL: PASS (skip_frozen=True)

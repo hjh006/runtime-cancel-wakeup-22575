@@ -1,0 +1,18 @@
+{
+  "id": "mut_01_skip_sem_handoff_on_cancel",
+  "target_file": "engine.py",
+  "category": "cancel_vs_wakeup_race",
+  "description": "Single subtle fault: when cancelling a READY task that received a semaphore permit handoff, drop the pending_handoffs entry without returning the permit to sem.available or pumping the next live waiter. Passes all starter/test_base.py smoke tests, but leaks the permit and deadlocks live waiters under cancel-vs-wakeup races.",
+  "find": "        if kind == \"sem\":\n            sem = self.semaphores[name]\n            if task.id in sem.pending_handoffs:\n                sem.pending_handoffs.remove(task.id)\n                sem.available += 1\n                self._pump_semaphore(sem)",
+  "replace": "        if kind == \"sem\":\n            sem = self.semaphores[name]\n            if task.id in sem.pending_handoffs:\n                sem.pending_handoffs.remove(task.id)",
+  "expected_base_tests_pass": true,
+  "expected_caught_cases": [
+    "core_01_sem_cancel_vs_wakeup_handoff",
+    "edge_01_sem_three_hop_cancel_handoff_chain"
+  ],
+  "expected_blockers": [
+    "B2_PERMIT_CONSERVATION",
+    "B4_NO_DEADLOCK_WHEN_SOLVABLE",
+    "B7_NO_GHOST_WAITERS"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "benchmark_id": "runtime-cancel-wakeup-22575",
+  "order_id": 22575,
+  "domain": "concurrency-runtime",
+  "difficulty": "expert",
+  "category": "bug-fixing",
+  "python_min_version": "3.9",
+  "stdlib_only": true,
+  "platform_independent": true,
+  "bugs_covered": [
+    "cancel_vs_wakeup_lost_wakeup_race",
+    "stale_waiter_ghost_entry_and_post_init_cancel",
+    "nested_shield_and_deferred_cancellation_loss",
+    "lifo_defer_exception_resilience_and_structured_scope_exit",
+    "double_cancel_idempotency_and_broadcast_wakeup_corruption"
+  ],
+  "oracle_independent": true,
+  "base_tests_count": 8,
+  "solution_tests_count": 18,
+  "hidden_cases_count": {
+    "core": 16,
+    "edge": 20,
+    "legacy": 6,
+    "total": 42
+  },
+  "mutation_test": {
+    "id": "mut_01_skip_sem_handoff_on_cancel",
+    "base_tests_pass": true,
+    "caught_by_hidden_suite": true
+  },
+  "blockers": 0,
+  "status": "approved"
+}

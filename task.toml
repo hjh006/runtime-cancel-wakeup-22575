@@ -1,0 +1,36 @@
+version = "1.0"
+
+[metadata]
+id = "runtime-cancel-wakeup-22575"
+order_id = 22575
+title = "Deterministic Cooperative Concurrency Runtime: Post-Init Cancellation, Lost-Wakeup Race, Waiter Handoff & Shielded Cleanup"
+category = "bug-fixing"
+domain = "concurrency-runtime"
+difficulty = "expert"
+language = "python"
+python_min_version = "3.9"
+stdlib_only = true
+tags = [
+  "concurrency",
+  "structured-concurrency",
+  "cancellation",
+  "lost-wakeup",
+  "waiter-handoff",
+  "shielded-cleanup",
+  "resource-conservation",
+  "bug-fixing"
+]
+
+[verifier]
+timeout_sec = 120.0
+entrypoint = "tests/test.sh"
+
+[agent]
+timeout_sec = 900.0
+
+[environment]
+build_timeout_sec = 300.0
+cpus = 2
+memory_mb = 2048
+storage_mb = 2048
+network = false

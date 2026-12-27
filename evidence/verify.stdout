@@ -1,0 +1,13 @@
+[PASS] starter
+  base_tests=True  hidden=6/42  score=0.1185  blockers=['B2_PERMIT_CONSERVATION', 'B4_NO_DEADLOCK_WHEN_SOLVABLE', 'B5_SINGLE_TERMINAL_EVENT', 'B6_SCOPE_CLOSURE_ORDER', 'B7_NO_GHOST_WAITERS']
+  categories: core:1/16, edge:1/20, legacy:4/6
+[PASS] solution
+  base_tests=True  solution_tests=True  answer_patch=True (answer.patch applies cleanly and matches solution/engine.py)
+  hidden=42/42  score=1.0000  blockers=[]
+  categories: core:16/16, edge:20/20, legacy:6/6
+[PASS] mutant
+  mutation=mut_01_skip_sem_handoff_on_cancel  base_tests=True  caught=True  hidden=40/42  caught_cases=['core_01_sem_cancel_vs_wakeup_handoff', 'edge_01_sem_three_hop_cancel_handoff_chain']  blockers=['B2_PERMIT_CONSERVATION', 'B4_NO_DEADLOCK_WHEN_SOLVABLE', 'B7_NO_GHOST_WAITERS']
+[PASS] trial
+  candidate=/Users/simon/.gemini/antigravity/scratch/clawhunt-b6/runtime-cancel-wakeup-22575/trial  base_tests=True  hidden=42/42  score=1.0000  blockers=[]
+
+OVERALL: PASS (skip_frozen=False)

@@ -1,0 +1,4 @@
+order_id=22575
+benchmark=runtime-cancel-wakeup-22575
+seed=22575
+determinism=strict-step-driven-single-threaded-fifo

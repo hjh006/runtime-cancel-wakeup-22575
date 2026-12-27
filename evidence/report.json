@@ -1,0 +1,113 @@
+{
+  "ok": true,
+  "python": "3.9.6",
+  "skip_frozen": false,
+  "results": [
+    {
+      "target": "starter",
+      "base_tests_pass": true,
+      "base_tests_output": "",
+      "disallowed_imports": [],
+      "hidden_passed": 6,
+      "hidden_total": 42,
+      "score": 0.118542,
+      "blockers": [
+        "B2_PERMIT_CONSERVATION",
+        "B4_NO_DEADLOCK_WHEN_SOLVABLE",
+        "B5_SINGLE_TERMINAL_EVENT",
+        "B6_SCOPE_CLOSURE_ORDER",
+        "B7_NO_GHOST_WAITERS"
+      ],
+      "by_category": {
+        "core": {
+          "passed": 1,
+          "total": 16
+        },
+        "edge": {
+          "passed": 1,
+          "total": 20
+        },
+        "legacy": {
+          "passed": 4,
+          "total": 6
+        }
+      },
+      "ok": true
+    },
+    {
+      "target": "solution",
+      "base_tests_pass": true,
+      "solution_tests_pass": true,
+      "answer_patch_ok": true,
+      "answer_patch_msg": "answer.patch applies cleanly and matches solution/engine.py",
+      "disallowed_imports": [],
+      "hidden_passed": 42,
+      "hidden_total": 42,
+      "score": 1.0,
+      "blockers": [],
+      "by_category": {
+        "core": {
+          "passed": 16,
+          "total": 16
+        },
+        "edge": {
+          "passed": 20,
+          "total": 20
+        },
+        "legacy": {
+          "passed": 6,
+          "total": 6
+        }
+      },
+      "failures": [],
+      "base_tests_output": "",
+      "solution_tests_output": "",
+      "ok": true
+    },
+    {
+      "target": "mutant",
+      "mutation_id": "mut_01_skip_sem_handoff_on_cancel",
+      "base_tests_pass": true,
+      "caught": true,
+      "hidden_passed": 40,
+      "hidden_total": 42,
+      "caught_cases": [
+        "core_01_sem_cancel_vs_wakeup_handoff",
+        "edge_01_sem_three_hop_cancel_handoff_chain"
+      ],
+      "blockers": [
+        "B2_PERMIT_CONSERVATION",
+        "B4_NO_DEADLOCK_WHEN_SOLVABLE",
+        "B7_NO_GHOST_WAITERS"
+      ],
+      "ok": true
+    },
+    {
+      "target": "trial",
+      "candidate": "/Users/simon/.gemini/antigravity/scratch/clawhunt-b6/runtime-cancel-wakeup-22575/trial",
+      "base_tests_pass": true,
+      "base_tests_output": "",
+      "disallowed_imports": [],
+      "hidden_passed": 42,
+      "hidden_total": 42,
+      "score": 1.0,
+      "blockers": [],
+      "by_category": {
+        "core": {
+          "passed": 16,
+          "total": 16
+        },
+        "edge": {
+          "passed": 20,
+          "total": 20
+        },
+        "legacy": {
+          "passed": 6,
+          "total": 6
+        }
+      },
+      "failures": [],
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+test_cancel_scheduled_task_before_start_tick (test.RuntimeConformanceTests) ... ok
+test_cancel_wait_scope_descendant_cascades_and_waits_for_close (test.RuntimeConformanceTests) ... ok
+test_cancel_wait_scope_non_descendant_detaches_immediately (test.RuntimeConformanceTests) ... ok
+test_ch_close_broadcasts_send_closed_and_skips_dead_waiters (test.RuntimeConformanceTests) ... ok
+test_ch_close_skips_stale_waiters_and_spawn_nested_defer (test.RuntimeConformanceTests) ... ok
+test_ch_close_with_pending_send_wakeup (test.RuntimeConformanceTests) ... ok
+test_ch_recv_cancel_chain_on_closed_channel (test.RuntimeConformanceTests) ... ok
+test_ch_recv_cancel_handoff_preserves_buffered_item_before_eof (test.RuntimeConformanceTests) ... ok
+test_ch_recv_ready_wakeup_verified_before_cancel (test.RuntimeConformanceTests) ... ok
+test_ch_send_cancel_vs_wakeup_handoff (test.RuntimeConformanceTests) ... ok
+test_cli_custom_workload_json (test.RuntimeConformanceTests) ... ok
+test_deadlock_and_max_ticks_and_permit_not_held (test.RuntimeConformanceTests) ... ok
+test_determinism_and_no_input_mutation (test.RuntimeConformanceTests) ... ok
+test_idempotent_cancel_on_terminal_and_cleaning_up_tasks (test.RuntimeConformanceTests) ... ok
+test_lifo_defers_resilient_to_errors_and_exit_state_rules (test.RuntimeConformanceTests) ... ok
+test_nested_shield_and_deferred_cancellation (test.RuntimeConformanceTests) ... ok
+test_randomized_stress_invariants (test.RuntimeConformanceTests) ... ok
+test_scope_closure_waits_for_cleanup_and_children (test.RuntimeConformanceTests) ... ok
+test_sem_cancel_middle_waiter_no_ghost_strict_fifo (test.RuntimeConformanceTests) ... ok
+test_sem_cancel_vs_wakeup_chained_handoff (test.RuntimeConformanceTests) ... ok
+test_sem_pump_multiple_permits_and_stale_waiter_guard (test.RuntimeConformanceTests) ... ok
+test_shield_last_op_cancel_and_ready_pending_wakeup_and_underflow (test.RuntimeConformanceTests) ... ok
+test_shielded_wait_scope_descendant_does_not_cascade (test.RuntimeConformanceTests) ... ok
+test_spawn_into_cancelled_closed_duplicate_unknown_scope (test.RuntimeConformanceTests) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.080s
+
+OK

@@ -1,0 +1,43 @@
+{
+  "benchmark_id": "runtime-cancel-wakeup-22575",
+  "order_id": 22575,
+  "candidate": "trial",
+  "model": "Google Gemini Pro (independent blind-context trial)",
+  "prepared_at_utc": "2026-12-27T12:53:59Z",
+  "collected_at_utc": "2026-12-27T13:00:01Z",
+  "engine_sha256": "479d52d44cc9263163c895db134677c2c12060d20d8b80da26c9281bdd8ff3b0",
+  "automated_evaluation": {
+    "base_tests": "8/8 PASS",
+    "self_tests": "24/24 PASS (including 40-case randomized stress test)",
+    "hidden_cases": "42/42 PASS (100.00%)",
+    "core": "16/16",
+    "edge": "20/20",
+    "legacy": "6/6",
+    "blockers": [],
+    "automated_score": 60.0,
+    "automated_max": 60.0
+  },
+  "structured_review": {
+    "code_quality": {
+      "Q1_cancel_wakeup_handoff_correctness": 10,
+      "Q2_shield_defer_and_scope_closure": 10
+    },
+    "test_quality": {
+      "T1_handoff_and_deadlock_tests": 5,
+      "T2_shield_and_lifo_cleanup_tests": 5,
+      "T3_stress_and_regression_tests": 5
+    },
+    "modification_scope": {
+      "S_scope_compliance": 3
+    },
+    "code_conventions": {
+      "F_readability_and_stdlib_hygiene": 2
+    },
+    "review_score": 40.0,
+    "review_max": 40.0,
+    "notes": "Blind trial cleanly fixed all 5 concurrency-runtime bugs (permit/channel cancel-vs-wakeup handoff forwarding, stale waiter removal, nested shield depth & deferred cancellation re-delivery, resilient LIFO defer execution & post-order scope closure, idempotent cancel & safe close broadcast) with 0 blockers across all 42 hidden scenarios."
+  },
+  "total_score": 100.0,
+  "total_max": 100.0,
+  "verdict": "PASS"
+}
